@@ -150,9 +150,8 @@
   <div id="joinCard">
     <div class="big-avatar">💬</div>
     <h1>Welcome to the chat</h1>
-    <p>Enter your name and paste the <b>WebSocketUrl</b> from your CloudFormation stack Outputs. No code editing needed — it is saved in this browser for next time.</p>
+    <p>Enter your name to join the chat.</p>
     <input type="text" id="name" placeholder="Your name" maxlength="40" autocomplete="name" />
-    <input type="url" id="wsUrl" placeholder="wss://xxxx.execute-api.ap-south-1.amazonaws.com/prod" autocomplete="off" spellcheck="false" />
     <p id="joinError" style="color:#c62828;display:none"></p>
     <button id="join">Join chat</button>
   </div>
@@ -171,15 +170,9 @@
 </div>
 
 <script>
-  var WS_URL = "wss://gizzt6xlpf.execute-api.ap-south-1.amazonaws.com/prod/";
+  // <-- Stack Outputs se WebSocketUrl yahan paste karo
+  const WS_URL = "wss://gizzt6xlpf.execute-api.ap-south-1.amazonaws.com/prod";
   var ws = null, username = "", seen = {};
-  // Prefill from ?ws=... link or the last URL used in this browser.
-  (function () {
-    var fromLink = new URLSearchParams(location.search).get("ws");
-    var saved = "";
-    try { saved = localStorage.getItem("whatsappChatWsUrl") || ""; } catch (e) {}
-    document.getElementById("wsUrl").value = fromLink || saved;
-  })();
   var COLORS = ["#e91e63", "#9c27b0", "#3f51b5", "#009688", "#ff5722", "#795548", "#607d8b", "#c2185b"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -263,16 +256,13 @@
   function join() {
     username = $("name").value.trim();
     if (!username) { $("name").focus(); return; }
-    WS_URL = $("wsUrl").value.trim().replace(/\/+$/, "");
     var err = $("joinError");
-    if (!/^wss:\/\/[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/prod$/i.test(WS_URL)) {
-      err.textContent = "Paste the full WebSocketUrl from CloudFormation Outputs — it starts with wss:// and ends with /prod";
+    if (WS_URL.indexOf("YOUR-API-ID") !== -1 || !/^wss:\/\/[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/prod$/i.test(WS_URL)) {
+      err.textContent = "Backend URL abhi set nahi hai — index.html me WS_URL me apne CloudFormation stack ke Outputs wala WebSocketUrl paste karo, phir page refresh karo.";
       err.style.display = "block";
-      $("wsUrl").focus();
       return;
     }
     err.style.display = "none";
-    try { localStorage.setItem("whatsappChatWsUrl", WS_URL); } catch (e) {}
     $("headAvatar").textContent = username.charAt(0).toUpperCase();
     $("joinCard").className = "hidden";
     $("chatCard").className = "";
@@ -298,7 +288,6 @@
 
   $("join").addEventListener("click", join);
   $("name").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
-  $("wsUrl").addEventListener("keydown", function (e) { if (e.key === "Enter") join(); });
   $("send").addEventListener("click", send);
   $("text").addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
   $("reconnect").addEventListener("click", connect);

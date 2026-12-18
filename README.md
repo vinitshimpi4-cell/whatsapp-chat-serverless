@@ -48,21 +48,23 @@ No CLI, no manual resource creation — one YAML upload does everything.
 6. Click **Submit** and wait until the stack status shows **CREATE_COMPLETE** (usually 2–3 minutes).
 7. Open the stack's **Outputs** tab and copy the **`WebSocketUrl`** value. It looks like:
    `wss://xxxxxxxxxx.execute-api.ap-south-1.amazonaws.com/prod`
+8. Open `index.html`, find `const WS_URL` at the top of the script, and paste your URL there:
+   `const WS_URL = "wss://xxxxxxxxxx.execute-api.ap-south-1.amazonaws.com/prod";`
 
 > Upload the single `cloudformation.yaml` file — not a zip. Uploading a zip causes a "null byte is not allowed" error.
 
 ## Use the chat UI
 
-1. Open `index.html` in your browser (double-click the file, or serve it via GitHub Pages).
-2. On the join screen, enter **your name** and **paste the `WebSocketUrl`** you copied from CloudFormation Outputs. No code editing needed — the URL is saved in your browser for next time.
-3. Click **Join chat**.
+1. Make sure `WS_URL` in `index.html` is set to your stack's `WebSocketUrl` (step 8 above). If it still says `YOUR-API-ID`, the join screen will remind you.
+2. Open `index.html` in your browser (double-click the file, or serve it via GitHub Pages).
+3. Enter **your name** and click **Join chat** — connection is automatic.
 
 ### Test with two users
 
 Open `index.html` in **two browser tabs** (or share the file/link with a friend):
 
-- Tab 1: name `Vinit`, paste the same `WebSocketUrl`, join.
-- Tab 2: a different name, paste the **same** `WebSocketUrl`, join.
+- Tab 1: name `Vinit`, join.
+- Tab 2: a different name, join.
 - Send a message from one tab — it appears instantly in the other, with join notices, timestamps and WhatsApp-style bubbles/ticks.
 
 ## Cost
@@ -87,7 +89,7 @@ There are no EC2 instances, load balancers or NAT gateways in this stack, so not
 | File | What it is |
 |---|---|
 | `cloudformation.yaml` | Single-file CloudFormation template (20 resources, 4 Lambda integrations) |
-| `index.html` | WhatsApp-style chat UI with paste-your-WebSocketUrl join screen |
+| `index.html` | WhatsApp-style chat UI — set `WS_URL` in code once, join with name only |
 | `README.md` | This guide |
 
 ## Notes
